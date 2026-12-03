@@ -74,9 +74,11 @@ export const AI_DEFS = [
 ];
 
 export const PALETTE = {
-  skyTop: '#2b1b5e', skyMid: '#ff6b6b', skyLow: '#ff9a52', horizon: '#ffb347',
+  skyTop: '#1a0f3d', skyMid: '#7b2d8b', skyLow: '#ff9a52', horizon: '#ffb347',
+  skyGold: '#ffd166', ridgeFar: '#5a2f7e', ridgeNear: '#3a2060',
   sunCore: '#fff3b0', sunGlow: '#ffb347',
   roadLight: '#4a4e57', roadDark: '#43474f',
+  roadWear: 'rgba(0, 0, 0, 0.20)', skid: 'rgba(12, 12, 16, 0.30)',
   grassLight: '#7fae5c', grassDark: '#6b9a4c',
   sandLight: '#eccf96', sandDark: '#dcbd7d',
   sea: '#2e7f9e', seaDeep: '#1f5f7d', seaFoam: '#cfeef5',
@@ -85,6 +87,10 @@ export const PALETTE = {
   palmTrunk: '#8a6b46', palmLeaf: '#2f7d4f', palmLeaf2: '#3a9a5f',
   grandstand: '#5b4a8a', grandstandRoof: '#ffd166',
   crowdA: '#ff5a2a', crowdB: '#22d3ee', crowdC: '#f5c518', crowdD: '#f472b6',
+  hotel: '#4b3a6e', hotelWin: '#ffd166', hotelWinLit: '#fff3b0',
+  dash: '#171a21', dashTop: '#262b36', dashTrim: '#ff9a52',
+  gaugeFace: '#0d0f14', gaugeTick: '#e8e4d2', needle: '#ff5a2a',
+  wheel: '#1d2027', wheelTrim: '#3a4152',
 };
 
 export const fmtTime = (ms) => {

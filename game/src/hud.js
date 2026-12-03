@@ -153,6 +153,24 @@ export function drawHud(ctx, world, view, tSec) {
     ctx.fillStyle = '#ffd166';
     ctx.fillText(world.flash, VIEW_W / 2, 200);
   }
+
+  // Camera toggle: cockpit view (C) or chase view.
+  const cbX = VIEW_W - 226;
+  const cbY = 86;
+  const cbW = 210;
+  const cbH = 34;
+  ctx.fillStyle = view.cockpit ? 'rgba(255, 90, 42, 0.9)' : 'rgba(16, 14, 28, 0.72)';
+  ctx.beginPath();
+  ctx.roundRect(cbX, cbY, cbW, cbH, 9);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 209, 102, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(view.cockpit ? 'CHASE VIEW [C]' : 'COCKPIT VIEW [C]', cbX + cbW / 2, cbY + 23);
+  return [{ id: 'cockpit', x: cbX, y: cbY, w: cbW, h: cbH }];
 }
 
 /** Countdown lights: three dots, then GO. */
@@ -189,7 +207,7 @@ export function drawTitle(ctx, view, tSec) {
   ctx.fillText('GRAND PRIX', VIEW_W / 2, 148);
   ctx.fillStyle = '#e8e4d2';
   ctx.font = '18px sans-serif';
-  ctx.fillText('A sunset bay race · 3 laps · 5 drivers · boost pads · slipstream', VIEW_W / 2, 182);
+  ctx.fillText('A sunset bay race · 3 laps · 5 drivers · boost pads · slipstream · cockpit view (C)', VIEW_W / 2, 182);
 
   // Car cards.
   const cards = [];
@@ -252,7 +270,10 @@ export function drawTitle(ctx, view, tSec) {
 
   ctx.fillStyle = '#e8e4d2';
   ctx.font = '15px sans-serif';
-  ctx.fillText('Arrows / WASD drive · Space brake · P pause · R restart · 1/2/3 pick a car · Enter start', VIEW_W / 2, 636);
+  ctx.fillText('Arrows / WASD drive · Space brake · P pause · R restart · 1/2/3 pick a car · Enter start · C cockpit view', VIEW_W / 2, 636);
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('NEW: in-car cockpit view — press C anytime while racing, or tap COCKPIT VIEW', VIEW_W / 2, 664);
   return cards;
 }
 

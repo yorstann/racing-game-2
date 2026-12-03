@@ -30,7 +30,8 @@ function sectionStart(track, name) {
 /**
  * Set up the named scene and return the world, screen and camera hints.
  * Scenes: cover (mid-pack on the beach straight), hairpin (the Kail hook),
- * boost (the boost straight at full speed), finish (the results table).
+ * boost (the boost straight at full speed), finish (the results table),
+ * cockpit (the in-car view, mid-pack on the beach straight).
  */
 export function stageShot(name, seed, carIndex = 0) {
   const track = buildTrack(seed);
@@ -40,6 +41,17 @@ export function stageShot(name, seed, carIndex = 0) {
     // visible ahead, sun low over the bay.
     fastForward(world, 12, 0.65);
     return { world, screen: SCREEN_RACE, view: { fov: 1.12 } };
+  }
+  if (name === 'cockpit') {
+    // 12 seconds in at a cruising pace: the pack is still together ahead
+    // through the windshield — and the slowest rival is pulled back to just
+    // behind the player so the rear-view mirror shows a car (same staging
+    // trick the hairpin/boost scenes use).
+    fastForward(world, 12, 0.65);
+    const back = world.cars[world.cars.length - 1];
+    back.z = world.player.z - SEG_LEN * 6;
+    back.x = world.player.x + 0.3;
+    return { world, screen: SCREEN_RACE, view: { fov: 1.05, cockpit: true } };
   }
   if (name === 'hairpin') {
     // Jump the field to the exit of the Kail hairpin and let the autopilot

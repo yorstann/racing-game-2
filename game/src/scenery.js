@@ -33,40 +33,80 @@ const BIRDS = (() => {
   return list;
 })();
 
+// Distant mountain ridges on the horizon: two seeded polylines, far ridge
+// lighter, near ridge darker, so the skyline never reads as a flat band.
+const RIDGES = (() => {
+  const mk = (seed, base, amp, points) => {
+    const rng = makeRng(seed);
+    const pts = [];
+    for (let i = 0; i <= points; i++) {
+      pts.push({ x: i / points, y: base + (rng.next() - 0.5) * amp });
+    }
+    return pts;
+  };
+  return {
+    far: mk(4242, 0.46, 0.05, 14),
+    near: mk(991, 0.475, 0.07, 10),
+  };
+})();
+
+function drawRidge(ctx, pts, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, VIEW_H * 0.52);
+  for (const p of pts) ctx.lineTo(p.x * VIEW_W, p.y * VIEW_H);
+  ctx.lineTo(VIEW_W, VIEW_H * 0.52);
+  ctx.closePath();
+  ctx.fill();
+}
+
 /** Paint the sunset sky, sun, clouds and birds. `curve` bends the sun's glow. */
 export function drawSky(ctx, tSec, speedPct, curve) {
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H * 0.52);
   g.addColorStop(0, PALETTE.skyTop);
-  g.addColorStop(0.55, PALETTE.skyMid);
-  g.addColorStop(1, PALETTE.skyLow);
+  g.addColorStop(0.35, PALETTE.skyMid);
+  g.addColorStop(0.72, PALETTE.skyLow);
+  g.addColorStop(1, PALETTE.skyGold);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H * 0.52);
 
-  // The big low sun, breathing gently, with a halo.
+  // The big low sun, breathing gently, with a wide warm halo.
   const sunX = VIEW_W * 0.72 - curve * VIEW_W * 0.02;
   const sunY = VIEW_H * 0.30 + Math.sin(tSec * 0.4) * 3;
-  const halo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 190);
-  halo.addColorStop(0, 'rgba(255, 179, 71, 0.55)');
+  const halo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 280);
+  halo.addColorStop(0, 'rgba(255, 179, 71, 0.6)');
+  halo.addColorStop(0.5, 'rgba(255, 140, 90, 0.22)');
   halo.addColorStop(1, 'rgba(255, 179, 71, 0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(sunX - 200, sunY - 200, 400, 400);
+  ctx.fillRect(sunX - 290, sunY - 290, 580, 580);
   ctx.fillStyle = PALETTE.sunCore;
   ctx.beginPath();
   ctx.arc(sunX, sunY, 52, 0, Math.PI * 2);
   ctx.fill();
+  // Sun's inner glow ring.
+  ctx.strokeStyle = 'rgba(255, 243, 176, 0.7)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 58, 0, Math.PI * 2);
+  ctx.stroke();
 
-  // Drifting clouds, tinted by the sunset.
+  // Drifting clouds, tinted by the sunset: pink tops, warm orange undersides.
   for (const c of CLOUDS) {
     const x = (((c.x + tSec * c.speed * 0.05) % 1.2) - 0.1) * VIEW_W;
     const y = c.y * VIEW_H;
     const w = c.w * VIEW_W;
     const h = c.h * VIEW_H;
-    ctx.fillStyle = `rgba(255, 214, 186, ${0.55 * c.shade})`;
-    ctx.beginPath();
-    ctx.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + w * 0.28, y + h * 0.18, w / 3, h / 2.4, 0, 0, Math.PI * 2);
-    ctx.ellipse(x - w * 0.3, y + h * 0.22, w / 3.2, h / 2.6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const puff = (dx, dy, rx, ry, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x + dx, y + dy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    puff(0, 0, w / 2, h / 2, `rgba(255, 214, 186, ${0.55 * c.shade})`);
+    puff(w * 0.28, h * 0.18, w / 3, h / 2.4, `rgba(255, 214, 186, ${0.5 * c.shade})`);
+    puff(-w * 0.3, h * 0.22, w / 3.2, h / 2.6, `rgba(255, 214, 186, ${0.5 * c.shade})`);
+    // Warm under-light along the cloud's belly.
+    puff(0, h * 0.34, w / 2.4, h / 3, `rgba(255, 154, 82, ${0.35 * c.shade})`);
   }
 
   // Birds crossing the sun's sky, wings flapping.
@@ -82,9 +122,19 @@ export function drawSky(ctx, tSec, speedPct, curve) {
     ctx.stroke();
   }
 
-  // Sea shimmer on the horizon strip.
+  // Mountain ridges on the horizon, in front of the sun's glow.
+  drawRidge(ctx, RIDGES.far, PALETTE.ridgeFar);
+  drawRidge(ctx, RIDGES.near, PALETTE.ridgeNear);
+
+  // Sea shimmer on the horizon strip, with a gold sun-reflection column.
   ctx.fillStyle = PALETTE.sea;
   ctx.fillRect(0, VIEW_H * 0.50, VIEW_W, VIEW_H * 0.02);
+  const refl = ctx.createLinearGradient(sunX - 70, 0, sunX + 70, 0);
+  refl.addColorStop(0, 'rgba(255, 209, 102, 0)');
+  refl.addColorStop(0.5, 'rgba(255, 209, 102, 0.55)');
+  refl.addColorStop(1, 'rgba(255, 209, 102, 0)');
+  ctx.fillStyle = refl;
+  ctx.fillRect(sunX - 70, VIEW_H * 0.50, 140, VIEW_H * 0.02);
   ctx.fillStyle = 'rgba(207, 238, 245, 0.5)';
   for (let i = 0; i < 12; i++) {
     const x = ((i * 173 + tSec * 22) % (VIEW_W + 120)) - 60;

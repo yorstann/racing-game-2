@@ -26,6 +26,7 @@ const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : (Math.floor(Math.random() * 4294967296) || 7);
 const carParam = Number.parseInt(params.get('car') ?? '', 10);
 let carIndex = Number.isInteger(carParam) && carParam >= 0 && carParam < PLAYER_CARS.length ? carParam : 0;
+let cockpit = params.get('cockpit') === '1'; // ?cockpit=1 starts in the in-car view
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -101,6 +102,10 @@ function update(dt, tSec) {
   if (input.consume('KeyM')) {
     soundOn = audio.toggleMute();
   }
+  if (input.consume('KeyC')) {
+    cockpit = !cockpit;
+    setStatus(cockpit ? 'Cockpit view. Press C for the chase camera.' : 'Chase view. Press C for the cockpit.');
+  }
   if (screen === SCREEN_TITLE) {
     if (input.consume('Digit1')) carIndex = 0;
     if (input.consume('Digit2')) carIndex = 1;
@@ -158,6 +163,7 @@ function handleClick(click) {
       audio.unlock();
       if (b.id === 'start' || b.id === 'again') newRace();
       else if (b.id === 'sound') soundOn = audio.toggleMute();
+      else if (b.id === 'cockpit') cockpit = !cockpit;
       else if (b.id.startsWith('car-')) carIndex = Number(b.id.slice(4));
       return;
     }
@@ -190,6 +196,7 @@ function frame(now) {
     carIndex,
     soundOn,
     fov: 1.0,
+    cockpit,
     particles: world.particles ?? [],
   };
 
@@ -198,9 +205,8 @@ function frame(now) {
     currentButtons = drawTitle(ctx, view, tSec);
   } else if (screen === SCREEN_COUNT || screen === SCREEN_RACE) {
     renderRace(ctx, world, view, tSec);
-    drawHud(ctx, world, view, tSec);
+    currentButtons = drawHud(ctx, world, view, tSec);
     if (screen === SCREEN_COUNT) drawCountdown(ctx, world);
-    currentButtons = [];
   } else if (screen === SCREEN_PAUSE) {
     renderRace(ctx, world, view, tSec);
     drawHud(ctx, world, view, tSec);
@@ -225,7 +231,7 @@ window.__teluk = {
       screen, lap: p.lap, speedKmh: Math.round((p.speed / MAX_SPEED) * 312),
       position: +p.z.toFixed(1), place: positionOf(w, p),
       raceMs: Math.round(w.raceMs), countdownMs: Math.round(w.countdownMs),
-      raceOver: w.raceOver, finished: p.finished,
+      raceOver: w.raceOver, finished: p.finished, cockpit,
       player: { x: +p.x.toFixed(2), speed: Math.round(p.speed) },
       ai: w.cars.slice(1).map((c) => ({ name: c.name, lap: c.lap, z: Math.round(c.z), finished: c.finished })),
       results: w.results ? { playerPlace: w.results.playerPlace, rows: w.results.rows.map((r) => r.name) } : null,
@@ -241,6 +247,7 @@ if (shot) {
   world = staged.world;
   screen = staged.screen;
   fov = staged.view.fov ?? 1.0;
+  cockpit = staged.view.cockpit ?? cockpit;
   if (screen === SCREEN_TITLE) {
     world.running = true;
     world.countdownMs = 0;
@@ -258,6 +265,7 @@ if (shot) {
       carIndex,
       soundOn: true,
       fov,
+      cockpit,
       particles: world.particles ?? [],
     };
     if (screen === SCREEN_TITLE) {

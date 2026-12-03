@@ -69,6 +69,14 @@ function addSprites(segments, rng) {
     put(380 + i * 9, 'crowd', -2.1, i % 4);
     put(660 + i * 9, 'crowd', 2.1, (i + 2) % 4);
   }
+  // Beachfront hotels along the start/finish straight, alternating sides.
+  for (let i = 0; i < 5; i++) {
+    put(30 + i * 28, 'hotel', i % 2 ? -3.6 : 3.6, i % 3);
+  }
+  // Floodlights down the boost straight.
+  for (let i = 0; i < 10; i++) {
+    put(860 + i * 16, 'lamp', i % 2 ? -1.9 : 1.9, i % 2);
+  }
 }
 
 /** Mark the boost-pad segments from the lap-fraction zones. */
